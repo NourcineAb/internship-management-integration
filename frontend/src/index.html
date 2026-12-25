@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Internship Management · Espace CSR</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <script src="runtime-config.js"></script>
+  <script>
+    // Pré-peinture : applique le thème, l'échelle de police, la langue et la direction
+    // du texte (rtl pour arabe) avant la première render pour éviter tout flash.
+    (function () {
+      try {
+        var root = document.documentElement;
+        var theme = window.localStorage.getItem('im.ui.theme');
+        if (theme !== 'light' && theme !== 'dark') {
+          theme =
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light';
+        }
+        root.setAttribute('data-theme', theme);
+        var scale = parseFloat(
+          window.localStorage.getItem('im.ui.fontScale') || '1',
+        );
+        scale = isFinite(scale)
+          ? Math.min(1.4, Math.max(0.9, Math.round(scale * 10) / 10))
+          : 1;
+        root.style.setProperty('--ui-scale', String(scale));
+        var lang = window.localStorage.getItem('im.ui.lang');
+        var validLang = ['fr', 'en', 'ar'].includes(lang) ? lang : 'fr';
+        root.setAttribute('lang', validLang);
+        root.setAttribute('dir', validLang === 'ar' ? 'rtl' : 'ltr');
+      } catch (e) {
+        // Sans stockage : valeurs par défaut (light, échelle 1, fr).
+      }
+    })();
+  </script>
+</head>
+<body>
+  <app-root></app-root>
+</body>
+</html>

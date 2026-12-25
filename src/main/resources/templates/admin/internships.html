@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout(~{::main})}">
+<head><title th:text="#{admin.internships.title}">Stages</title></head>
+<body>
+<main id="main" class="page">
+  <div class="page-head">
+    <div><h1 th:text="#{admin.internships.title}">Stages</h1><p th:text="#{admin.internships.subtitle}">Consultation de tous les stages, avec leur statut et leur encadrement.</p></div>
+  </div>
+
+  <section class="panel panel--flush">
+    <nav class="tabs" th:aria-label="#{a11y.internships.status-filter}">
+      <a class="tab" th:href="@{/app/admin/internships}" th:classappend="${activeStatus == null} ? 'is-active'"><span th:text="#{admin.internships.tab.all}">Tous</span> <span class="tab__count" th:text="${total}">0</span></a>
+      <a class="tab" th:each="st : ${statuses}" th:href="@{/app/admin/internships(status=${st.name()})}" th:classappend="${activeStatus == st.name()} ? 'is-active'">
+        <span th:text="${@ui.label(st)}">Statut</span> <span class="tab__count" th:text="${counts.get(st.name())}">0</span>
+      </a>
+    </nav>
+    <div class="panel__body">
+      <th:block th:if="${rows.isEmpty()}"><div th:replace="~{fragments/components :: empty('i-inbox', #{admin.internships.empty-title}, #{admin.internships.empty-desc}, '/app/admin/internships', #{admin.internships.view-all})}"></div></th:block>
+      <div class="table-wrap" th:unless="${rows.isEmpty()}">
+        <table class="table">
+          <thead><tr><th th:text="#{admin.internships.table.internship}">Stage</th><th th:text="#{admin.internships.table.student}">Étudiant</th><th th:text="#{admin.internships.table.location}">Lieu</th><th th:text="#{admin.internships.table.period}">Période</th><th th:text="#{admin.internships.table.supervisor}">Enseignant</th><th th:text="#{admin.internships.table.status}">Statut</th><th class="col-actions"><span class="sr-only" th:text="#{admin.internships.table.actions}">Actions</span></th></tr></thead>
+          <tbody>
+            <tr th:each="row : ${rows}">
+              <td><div class="cell-title" th:text="${row.internship().title}">Titre</div><div class="cell-sub"><span th:text="${@ui.label(row.internship().type)}">Type</span><span th:if="${row.internship().specialtyCode != null}"> · <span th:text="${row.internship().specialtyCode}">Spé</span></span></div></td>
+              <td th:text="${row.studentName()}">Étudiant</td>
+              <td th:text="${row.internship().location.name() == 'COMPANY'} ? ${row.internship().companyName} : #{admin.internships.university}">Entreprise</td>
+              <td class="nowrap"><span th:text="${@ui.date(row.internship().startDate)}">01/01/2026</span> → <span th:text="${@ui.date(row.internship().endDate)}">01/03/2026</span></td>
+              <td><span th:if="${row.internship().teacherId != null}" th:text="${@ui.fullName(row.internship().teacherFirstName, row.internship().teacherLastName)}">Enseignant</span><span class="subtle" th:unless="${row.internship().teacherId != null}" th:text="#{admin.internship-detail.not-assigned}">Non affecté</span></td>
+              <td><th:block th:replace="~{fragments/components :: badge(${row.internship().status}, null)}"></th:block></td>
+              <td class="col-actions"><a class="btn btn--secondary btn--sm" th:href="@{/app/admin/internships/{id}(id=${row.internship().id})}" th:text="#{admin.internships.details}">Détails</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

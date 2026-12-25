@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" th:dir="${#locale.language == 'ar' ? 'rtl' : 'ltr'}" xmlns:th="http://www.thymeleaf.org" th:fragment="layout(content)">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      var root = document.documentElement;
+      try {
+        var theme = localStorage.getItem('im.ui.theme');
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        root.setAttribute('data-theme', theme);
+        var storedScale = localStorage.getItem('im.ui.fontScale');
+        var scale = storedScale === null ? 1 : Number(storedScale);
+        if (!Number.isFinite(scale)) { scale = 1; }
+        scale = Math.round(Math.min(1.4, Math.max(0.9, scale)) * 10) / 10;
+        root.style.setProperty('--ui-scale', String(scale));
+      } catch (error) {
+        root.setAttribute('data-theme', 'light');
+        root.style.setProperty('--ui-scale', '1');
+      }
+    })();
+  </script>
+  <title th:text="${pageTitle} + ' · ' + #{base.title-suffix}">Internship Management</title>
+  <link rel="icon" type="image/svg+xml" th:href="@{/img/logo.svg}">
+  <link rel="stylesheet" th:href="@{/css/tokens.css}">
+  <link rel="stylesheet" th:href="@{/css/base.css}">
+  <link rel="stylesheet" th:href="@{/css/layout.css}">
+  <link rel="stylesheet" th:href="@{/css/components.css}">
+  <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+<th:block th:replace="~{fragments/icons :: sprite}"></th:block>
+<div class="nav-progress" aria-hidden="true"></div>
+<a class="skip-link" href="#main" th:text="#{base.skip-link}">Aller au contenu</a>
+
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar">
+    <th:block th:replace="~{fragments/sidebar :: sidebar}"></th:block>
+  </aside>
+  <div class="sidebar-backdrop" data-sidebar-close></div>
+
+  <div class="app-body">
+    <th:block th:replace="~{fragments/header :: header}"></th:block>
+    <div class="flash-region" role="region" th:aria-label="#{a11y.notifications}">
+      <th:block th:replace="~{fragments/components :: flash}"></th:block>
+    </div>
+    <div class="toast-host" data-toast-host aria-live="polite" aria-relevant="additions text">
+      <th:block th:replace="~{fragments/components :: flashToasts}"></th:block>
+    </div>
+
+    <th:block th:replace="${content}"></th:block>
+
+    <footer class="app-footer" th:text="#{base.footer}">Internship Management · Suivi des stages et de l’encadrement pédagogique</footer>
+  </div>
+</div>
+
+<!-- Shared confirmation dialog, driven by <form data-confirm="..."> -->
+<dialog class="modal" id="confirm-dialog" aria-labelledby="confirm-title">
+  <div class="modal__head">
+    <span class="modal__icon modal__icon--danger"><svg class="icon"><use href="#i-alert"/></svg></span>
+    <h2 id="confirm-title" data-confirm-title th:text="#{confirm.title}">Confirmer cette action ?</h2>
+  </div>
+  <div class="modal__body"><p data-confirm-message></p></div>
+  <div class="modal__foot">
+    <button type="button" class="btn btn--secondary" data-confirm-cancel th:text="#{confirm.cancel}">Annuler</button>
+    <button type="button" class="btn btn--danger-solid" data-confirm-accept data-no-loading th:text="#{confirm.accept}">Confirmer</button>
+  </div>
+</dialog>
+</body>
+</html>

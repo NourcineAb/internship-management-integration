@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="sidebar">
+  <a class="sidebar__brand" th:href="@{${homeUrl}}" th:aria-label="#{sidebar.aria-label}">
+    <img class="brand-mark" th:src="@{/img/logo.svg}" alt="" width="34" height="34">
+    <span class="brand-name"><strong>Internship</strong><span>Management</span></span>
+  </a>
+
+  <nav class="sidebar__nav" th:aria-label="#{a11y.primary-navigation}" th:unless="${mustChangePassword}">
+    <th:block th:if="${currentRole == 'PEDAGOGICAL_ADMIN'}">
+      <p class="nav-group" th:text="#{sidebar.nav-group.admin}">Pilotage</p>
+      <a th:replace="~{fragments/components :: navLink('/app/admin', 'dashboard', ${#messages.msg('sidebar.nav-group.dashboard')}, 'i-layout')}"></a>
+      <a th:replace="~{fragments/components :: navLink('/app/admin/internships', 'internships', ${#messages.msg('sidebar.nav-group.internships')}, 'i-briefcase')}"></a>
+      <p class="nav-group" th:text="#{sidebar.nav-group.directory}">Annuaire</p>
+      <a th:replace="~{fragments/components :: navLink('/app/admin/students', 'students', ${#messages.msg('sidebar.nav-group.students')}, 'i-users')}"></a>
+      <a th:replace="~{fragments/components :: navLink('/app/admin/teachers', 'teachers', ${#messages.msg('sidebar.nav-group.teachers')}, 'i-cap')}"></a>
+      <a th:replace="~{fragments/components :: navLink('/app/admin/companies', 'companies', ${#messages.msg('sidebar.nav-group.companies')}, 'i-building')}"></a>
+      <p class="nav-group" th:text="#{sidebar.nav-group.supervision}">Encadrement</p>
+      <a th:replace="~{fragments/components :: navLink('/app/admin/assignments', 'assignments', ${#messages.msg('sidebar.nav-group.assignments')}, 'i-assign')}"></a>
+    </th:block>
+
+  </nav>
+  <div class="sidebar__nav" th:if="${mustChangePassword}"></div>
+
+  <div class="sidebar__foot">
+    <span class="avatar" th:text="${@ui.initialsOfEmail(currentEmail)}">#{header.avatar-default}</span>
+    <span class="who">
+      <strong th:text="${currentEmail}">email</strong>
+      <span th:text="${currentRoleLabel}">#{header.role}</span>
+    </span>
+  </div>
+</th:block>
+</body>
+</html>

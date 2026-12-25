@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout(~{::main})}">
+<head><title th:text="#{admin.companies.title}">Entreprises</title></head>
+<body>
+<main id="main" class="page">
+  <div class="page-head">
+    <div><h1 th:text="#{admin.companies.title}">Entreprises</h1><p th:text="#{admin.companies.subtitle}">Entreprises d'accueil référencées pour les stages.</p></div>
+    <div class="page-head__actions"><a class="btn btn--primary" th:href="@{/app/admin/companies/new}"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span th:text="#{admin.companies.new}">Nouvelle entreprise</span></a></div>
+  </div>
+  <section class="panel panel--flush">
+    <div class="panel__body">
+      <th:block th:if="${companies.isEmpty()}"><div th:replace="~{fragments/components :: empty('i-building', #{admin.companies.empty-title}, #{admin.companies.empty-desc}, '/app/admin/companies/new', ${#messages.msg('admin.companies.add')})}"></div></th:block>
+      <div class="table-wrap" th:unless="${companies.isEmpty()}">
+        <table class="table">
+          <thead><tr><th th:text="#{admin.companies.table.company}">Entreprise</th><th th:text="#{admin.companies.table.location}">Localisation</th><th th:text="#{admin.companies.table.contact}">Contact</th><th class="col-actions"><span class="sr-only" th:text="#{admin.companies.table.actions}">Actions</span></th></tr></thead>
+          <tbody>
+            <tr th:each="c : ${companies}">
+              <td><div class="cell-title" th:text="${c.name}">Nom</div><div class="cell-sub">N° <span th:text="${c.registrationNumber}">123</span></div></td>
+              <td><span th:if="${c.city != null}"><span th:text="${c.city}">Ville</span>, </span><span th:text="${c.country}">Pays</span></td>
+              <td>
+                <div th:if="${c.contactFirstName != null or c.contactLastName != null}" th:text="${@ui.fullName(c.contactFirstName, c.contactLastName)}">Contact</div>
+                <div class="cell-sub" th:if="${c.contactEmail != null}" th:text="${c.contactEmail}">email</div>
+                <span class="subtle" th:unless="${c.contactFirstName != null or c.contactLastName != null or c.contactEmail != null}" th:text="#{admin.companies.no-contact}">—</span>
+              </td>
+              <td class="col-actions"><a class="btn btn--secondary btn--sm" th:href="@{/app/admin/companies/{id}/edit(id=${c.id})}" th:text="#{admin.companies.edit}"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-pencil"/></svg></a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

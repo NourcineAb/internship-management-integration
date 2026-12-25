@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout(~{::main})}">
+<head><title th:text="#{admin.assignments.title}">Affectations</title></head>
+<body>
+<main id="main" class="page">
+  <div class="page-head">
+    <div><h1 th:text="#{admin.assignments.title}">Affectations</h1><p th:text="#{admin.assignments.subtitle}">Associez chaque étudiant à son enseignant encadrant pour une année universitaire.</p></div>
+  </div>
+
+  <div class="grid-2">
+    <section class="panel panel--flush" aria-labelledby="assign-list">
+      <div class="panel__head"><div><h2 id="assign-list" th:text="#{admin.assignments.list-title}">Affectations existantes</h2><p><span th:text="${rows.size()}">0</span> <span th:text="#{admin.assignments.list-count}">au total</span></p></div></div>
+      <div class="panel__body">
+        <th:block th:if="${rows.isEmpty()}"><div th:replace="~{fragments/components :: empty('i-assign', #{admin.assignments.empty-title}, #{admin.assignments.empty-desc}, null, null)}"></div></th:block>
+        <div class="table-wrap" th:unless="${rows.isEmpty()}">
+          <table class="table" style="min-width:520px">
+            <thead><tr><th th:text="#{admin.assignments.table.student}">Étudiant</th><th th:text="#{admin.assignments.table.teacher}">Enseignant</th><th th:text="#{admin.assignments.table.year}">Année</th><th th:text="#{admin.assignments.table.assigned}">Affectée le</th></tr></thead>
+            <tbody>
+              <tr th:each="row : ${rows}">
+                <td class="cell-title" th:text="${row.studentName()}">Étudiant</td>
+                <td th:text="${row.teacherName()}">Enseignant</td>
+                <td><span class="tag num" th:text="${row.assignment().academicYear}">2026</span></td>
+                <td class="subtle" th:text="${@ui.date(row.assignment().assignedAt)}">date</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <form class="panel" th:action="@{/app/admin/assignments}" th:object="${form}" method="post" novalidate aria-labelledby="assign-new">
+      <div class="panel__head"><h2 id="assign-new" th:text="#{admin.assignments.new-title}">Nouvelle affectation</h2></div>
+      <div class="panel__body stack--sm" style="gap:18px">
+        <th:block th:replace="~{fragments/components :: formSummary}"></th:block>
+        <th:block th:replace="~{fragments/components :: select('studentId', ${#messages.msg('admin.assignments.field.student')}, ${studentOptions}, true, ${#messages.msg('admin.assignments.student-blank')})}"></th:block>
+        <th:block th:replace="~{fragments/components :: select('teacherId', ${#messages.msg('admin.assignments.field.teacher')}, ${teacherOptions}, true, ${#messages.msg('admin.assignments.teacher-blank')})}"></th:block>
+        <th:block th:replace="~{fragments/components :: input('academicYear', ${#messages.msg('admin.assignments.field.year')}, 'number', true, ${#messages.msg('admin.assignments.year-hint')})}"></th:block>
+      </div>
+      <div class="panel__foot"><button type="submit" class="btn btn--primary" th:text="#{admin.assignments.save}">Enregistrer l'affectation</button></div>
+    </form>
+  </div>
+</main>
+</body>
+</html>

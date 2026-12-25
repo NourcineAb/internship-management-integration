@@ -1,0 +1,73 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: internship-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-internship_db}
+      POSTGRES_USER: ${POSTGRES_USER:-internship_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required in .env or shell}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: internship-management-backend:phase4
+    container_name: internship-backend
+    environment:
+      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL:-jdbc:postgresql://postgres:5432/internship_db}
+      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME:-internship_user}
+      SPRING_DATASOURCE_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD is required in .env or shell}"
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+      SPRING_JPA_SHOW_SQL: "false"
+      SERVER_PORT: "8080"
+      APP_PUBLIC_CSR_BASE_URL: "${APP_PUBLIC_CSR_BASE_URL:-/csr}"
+      APP_BOOTSTRAP_ADMIN_ENABLED: "${APP_BOOTSTRAP_ADMIN_ENABLED:-false}"
+      APP_BOOTSTRAP_ADMIN_EMAIL: "${APP_BOOTSTRAP_ADMIN_EMAIL:-}"
+      APP_BOOTSTRAP_ADMIN_FIRST_NAME: "${APP_BOOTSTRAP_ADMIN_FIRST_NAME:-}"
+      APP_BOOTSTRAP_ADMIN_LAST_NAME: "${APP_BOOTSTRAP_ADMIN_LAST_NAME:-}"
+      APP_BOOTSTRAP_ADMIN_PASSWORD: "${APP_BOOTSTRAP_ADMIN_PASSWORD:-}"
+      APP_BOOTSTRAP_ADMIN_EXIT_AFTER_RUN: "false"
+    expose:
+      - "8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/login >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: internship-management-frontend:phase4
+    container_name: internship-frontend
+    ports:
+      - "8081:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1/csr/ >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<header class="header" th:fragment="header">
+  <div class="header__left">
+    <button type="button" class="btn btn--ghost btn--sm menu-btn" data-sidebar-toggle th:aria-label="#{header.menu-toggle}" data-no-loading>
+      <svg class="icon"><use href="#i-menu"/></svg>
+    </button>
+    <nav th:aria-label="#{a11y.breadcrumb}" th:if="${crumbs != null and crumbs.length > 0}">
+      <ol class="crumbs">
+        <li th:each="crumb, state : ${crumbs}">
+          <svg class="icon" th:unless="${state.first}" aria-hidden="true"><use href="#i-chevron"/></svg>
+          <a th:if="${crumb.url() != null}" th:href="@{${crumb.url()}}" th:text="${crumb.label()}">#{header.crumb-home}</a>
+          <span th:unless="${crumb.url() != null}" th:text="${crumb.label()}" aria-current="page">#{header.crumb-current}</span>
+        </li>
+      </ol>
+    </nav>
+  </div>
+
+  <div class="header__right">
+    <div class="header__preferences">
+      <div class="font-scale" role="group" th:aria-label="#{header.font-scale}">
+        <button type="button" class="btn btn--ghost btn--sm" data-font-scale-decrease th:aria-label="#{header.font-scale.decrease}" th:title="#{header.font-scale.decrease}">A−</button>
+        <button type="button" class="btn btn--ghost btn--sm" data-font-scale-reset th:aria-label="#{header.font-scale.reset}" th:title="#{header.font-scale.reset}">A</button>
+        <button type="button" class="btn btn--ghost btn--sm" data-font-scale-increase th:aria-label="#{header.font-scale.increase}" th:title="#{header.font-scale.increase}">A+</button>
+        <output class="font-scale__value" data-font-scale-value aria-live="polite">100%</output>
+      </div>
+      <button type="button" class="btn btn--ghost btn--sm theme-toggle" data-theme-toggle
+              th:attr="data-label-light=#{header.theme.light},data-label-dark=#{header.theme.dark}"
+              th:aria-label="#{header.theme.dark}" th:title="#{header.theme.dark}">
+        <span class="theme-toggle__icon" data-theme-icon aria-hidden="true">☾</span>
+      </button>
+    </div>
+
+    <!-- Language Selector -->
+    <details class="lang-selector">
+      <summary class="btn btn--ghost btn--sm" th:aria-label="#{header.lang-selector}" aria-expanded="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg>
+        <span class="lang-selector__current" th:text="${#locale.language == 'ar' ? 'العربية' : (#locale.language == 'en' ? 'English' : 'Français')}">Français</span>
+        <svg class="icon icon--chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+      </summary>
+      <div class="lang-selector__panel" role="menu">
+        <a class="lang-selector__item" role="menuitem" th:href="@{${currentRequestPath}(lang='fr')}" th:classappend="${(#locale.language == 'fr' ? 'is-active' : '')}">
+          <span class="lang-selector__flag">🇫🇷</span>
+          <span th:text="#{header.lang.fr}">Français</span>
+        </a>
+        <a class="lang-selector__item" role="menuitem" th:href="@{${currentRequestPath}(lang='en')}" th:classappend="${(#locale.language == 'en' ? 'is-active' : '')}">
+          <span class="lang-selector__flag">🇬🇧</span>
+          <span th:text="#{header.lang.en}">English</span>
+        </a>
+        <a class="lang-selector__item" role="menuitem" th:href="@{${currentRequestPath}(lang='ar')}" th:classappend="${(#locale.language == 'ar' ? 'is-active' : '')}">
+          <span class="lang-selector__flag">🇸🇦</span>
+          <span th:text="#{header.lang.ar}">العربية</span>
+        </a>
+      </div>
+    </details>
+
+    <details class="user-menu" th:if="${currentEmail != null}">
+      <summary th:aria-label="#{header.user-menu}">
+        <span class="avatar" th:text="${@ui.initialsOfEmail(currentEmail)}">#{header.avatar-default}</span>
+        <span class="user-menu__label">
+          <strong th:text="${currentEmail}">email</strong>
+          <span th:text="${currentRoleLabel}">#{header.role}</span>
+        </span>
+      </summary>
+      <div class="user-menu__panel">
+        <div class="user-menu__who">
+          <strong th:text="${currentEmail}">email</strong>
+          <span th:text="${currentRoleLabel}">#{header.role}</span>
+        </div>
+        <a class="menu-item" th:href="@{/app/account/password}" th:text="#{header.password-change}">Changer le mot de passe</a>
+        <form th:action="@{/logout}" method="post">
+          <button type="submit" class="menu-item" data-no-loading><svg class="icon"><use href="#i-logout"/></svg><span th:text="#{header.logout}">Se déconnecter</span></button>
+        </form>
+      </div>
+    </details>
+  </div>
+</header>
+</body>
+</html>

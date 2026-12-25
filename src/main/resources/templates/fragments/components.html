@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Sidebar link. Active state comes from the controller's "nav" key. -->
+<a th:fragment="navLink(url, key, label, icon)" class="nav-link" th:href="@{${url}}"
+   th:classappend="${nav == key} ? 'is-active'" th:attr="aria-current=${nav == key} ? 'page'">
+  <svg class="icon" aria-hidden="true"><use th:href="'#' + ${icon}"/></svg>
+  <span th:text="${label}">#{navLink.label}</span>
+</a>
+
+<!-- Status badge. "label" is the text to show (a translated label or a raw enum name);
+     "variant" is an optional tone suffix (success, warning, danger, info, teal, neutral). -->
+<span th:fragment="badge(label, variant)" class="badge"
+       th:classappend="${variant != null} ? 'badge--' + ${variant} : ''"
+       th:text="${label}">Badge</span>
+
+<!-- Inline business errors remain visible beside the form after a failed submission. -->
+<th:block th:fragment="flash">
+  <div class="alert alert--error" role="alert" id="formError" th:if="${formError != null}">
+    <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
+    <div class="alert__body"><strong th:text="#{flash.form-error}">Action impossible</strong><span th:utext="${formError}">Message</span></div>
+  </div>
+</th:block>
+
+<!-- One accessible notification. The shared host manages dismissal without duplicating flash text. -->
+<div th:fragment="toast(kind, message)" class="toast" th:classappend="'toast--' + ${kind}"
+     th:attr="data-toast=${kind},role=${kind == 'error' ? 'alert' : 'status'},aria-live=${kind == 'error' ? 'assertive' : 'polite'}"
+     aria-atomic="true">
+  <svg class="icon" aria-hidden="true" th:if="${kind == 'success'}"><use href="#i-check-circle"/></svg>
+  <svg class="icon" aria-hidden="true" th:if="${kind == 'error' or kind == 'warning'}"><use href="#i-alert"/></svg>
+  <svg class="icon" aria-hidden="true" th:if="${kind == 'info'}"><use href="#i-info"/></svg>
+  <span class="toast__message" th:utext="${message}">Notification</span>
+  <button type="button" class="toast__close" data-toast-dismiss th:aria-label="#{toast.close}">
+    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-x"/></svg>
+  </button>
+</div>
+
+<!-- Redirect flash messages are rendered once in the toast host. -->
+<th:block th:fragment="flashToasts">
+  <th:block th:if="${flashSuccess != null}">
+    <th:block th:replace="~{fragments/components :: toast('success', ${flashSuccess})}"></th:block>
+  </th:block>
+  <th:block th:if="${flashError != null}">
+    <th:block th:replace="~{fragments/components :: toast('error', ${flashError})}"></th:block>
+  </th:block>
+</th:block>
+
+<!-- Shown at the top of a form when Bean Validation rejected something (must sit inside th:object). -->
+<div th:fragment="formSummary" class="alert alert--error" role="alert" th:if="${#fields.hasAnyErrors()}">
+  <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
+  <div class="alert__body"><strong th:text="#{form.summary.title}">Le formulaire contient des erreurs</strong><span th:text="#{form.summary.body}">Corrigez les champs signalés, puis enregistrez à nouveau.</span></div>
+</div>
+
+<!-- Form fields. Must be used inside a form with th:object. "path" is the property path. -->
+<div th:fragment="input(path, label, type, required, hint)" class="field" th:classappend="${#fields.hasErrors(path)} ? 'has-error'">
+  <label th:for="${path}"><span th:classappend="${required} ? 'req' : ''" th:text="${label}">#{input.label}</span><span class="opt" th:unless="${required}"> (facultatif)</span></label>
+  <input class="input" th:field="*{__${path}__}" th:type="${type}" th:attr="autocomplete=${type == 'password' ? 'new-password' : 'off'}">
+  <p class="hint" th:if="${hint != null}" th:text="${hint}">#{input.hint}</p>
+  <p class="field-error" th:each="error : ${#fields.errors(path)}" th:text="${error}">#{input.error}</p>
+</div>
+
+<div th:fragment="textarea(path, label, required, hint)" class="field" th:classappend="${#fields.hasErrors(path)} ? 'has-error'">
+  <label th:for="${path}"><span th:classappend="${required} ? 'req' : ''" th:text="${label}">#{textarea.label}</span><span class="opt" th:unless="${required}"> (facultatif)</span></label>
+  <textarea class="textarea" th:field="*{__${path}__}"></textarea>
+  <p class="hint" th:if="${hint != null}" th:text="${hint}">#{textarea.hint}</p>
+  <p class="field-error" th:each="error : ${#fields.errors(path)}" th:text="${error}">#{textarea.error}</p>
+</div>
+
+<div th:fragment="select(path, label, options, required, blank)" class="field" th:classappend="${#fields.hasErrors(path)} ? 'has-error'">
+  <label th:for="${path}"><span th:classappend="${required} ? 'req' : ''" th:text="${label}">#{select.label}</span><span class="opt" th:unless="${required}"> (facultatif)</span></label>
+  <select class="select" th:field="*{__${path}__}">
+    <option value="" th:if="${blank != null}" th:text="${blank}">#{select.blank}</option>
+    <option th:each="option : ${options}" th:value="${option.value()}" th:text="${option.label()}">Option</option>
+  </select>
+  <p class="field-error" th:each="error : ${#fields.errors(path)}" th:text="${error}">#{select.error}</p>
+</div>
+
+<!-- Empty list state: an invitation to act. href / cta may be null. -->
+<div th:fragment="empty(icon, title, text, href, cta)" class="empty">
+  <span class="empty__icon"><svg class="icon" aria-hidden="true"><use th:href="'#' + ${icon}"/></svg></span>
+  <h3 th:text="${title}">#{empty.title}</h3>
+  <p th:text="${text}">#{empty.text}</p>
+  <a class="btn btn--primary" th:if="${href != null}" th:href="@{${href}}" th:text="${cta}">#{empty.cta}</a>
+</div>
+
+<!-- Three-stage progress stepper (read-only presentation of StageView items). -->
+<ol th:fragment="stepper(stages, suggested)" class="stepper" th:aria-label="#{stepper.aria-label}">
+  <li class="step" th:each="view : ${stages}"
+      th:classappend="'step--' + ${#strings.toLowerCase(view.status().name())} + (${suggested != null and suggested == view.stage()} ? ' step--current' : '')">
+    <span class="step__node" aria-hidden="true" th:switch="${view.status().name()}">
+      <svg class="icon" th:case="'VALIDATED'"><use href="#i-check"/></svg>
+      <svg class="icon" th:case="'SUBMITTED'"><use href="#i-clock"/></svg>
+      <svg class="icon" th:case="'REJECTED'"><use href="#i-x"/></svg>
+      <span th:case="*" th:text="${view.index()}">#{stepper.node-number}</span>
+    </span>
+    <div class="step__body">
+      <span class="step__title" th:text="${@ui.label(view.stage())}">#{stepper.title}</span>
+      <th:block th:replace="~{fragments/components :: badge(${view.status()}, null)}"></th:block>
+      <span class="step__meta" th:if="${view.latest() != null}">
+        Déclarée le <span th:text="${@ui.date(view.latest().submittedAt)}">#{stepper.date-example}</span><span th:if="${view.percentage() != null}"> · <span class="num" th:text="${view.percentage()} + ' %'">#{stepper.percentage-example}</span></span>
+      </span>
+      <span class="step__meta" th:unless="${view.latest() != null}" th:text="#{stepper.not-declared}">Pas encore déclarée</span>
+    </div>
+  </li>
+</ol>
+
+<!-- Deliverable links. Only http(s) values become clickable. -->
+<ul th:fragment="deliverables(items)" class="links" th:if="${items != null and !items.isEmpty()}">
+  <li class="link-item" th:each="item : ${items}"
+      th:with="httpUrl=${@ui.isHttpUrl(item.url)}, safeUrl=${@ui.safeUrl(item.url)}">
+    <svg class="icon" aria-hidden="true"><use href="#i-link"/></svg>
+    <span class="link-item__main">
+      <span class="link-item__title"><span th:text="${@ui.label(item.type)}">#{deliverable.type}</span> · <span th:text="${item.title}">Titre</span></span>
+      <a th:if="${httpUrl}" th:href="${safeUrl}" target="_blank" rel="noopener noreferrer nofollow" th:text="${item.url}">https://</a>
+      <span class="url" th:unless="${httpUrl}" th:text="${item.url}">#{deliverable.url}</span>
+    </span>
+  </li>
+</ul>
+
+<!-- One attempt of a progress stage (read-only). -->
+<div th:fragment="attempt(submission)" class="attempt" th:classappend="${submission.status.name() == 'SUBMITTED'} ? 'attempt--pending'">
+  <div class="attempt__head">
+    <span class="attempt__title"><span th:text="#{attempt.title}">Tentative</span> <span th:text="${submission.attemptNumber}">1</span> <span class="subtle" style="font-weight:450">· <span th:text="#{attempt.declared}">déclarée le</span> <span th:text="${@ui.dateTime(submission.submittedAt)}">date</span></span></span>
+    <th:block th:replace="~{fragments/components :: badge(${submission.status}, null)}"></th:block>
+  </div>
+  <div class="row" style="gap:20px" th:if="${submission.progressPercentage != null}">
+    <div style="flex:1;min-width:160px"><div class="meter"><span th:style="'width:' + ${submission.progressPercentage} + '%'"></span></div></div>
+    <strong class="num" th:text="${submission.progressPercentage} + ' %'">#{attempt.percentage}</strong>
+  </div>
+  <p class="attempt__summary" th:if="${submission.summary != null and !submission.summary.isBlank()}" th:text="${submission.summary}">#{attempt.summary}</p>
+  <p class="subtle" th:if="${submission.reportedAt != null}"><span th:text="#{attempt.reported}">Avancement constaté le</span> <span th:text="${@ui.date(submission.reportedAt)}">date</span></p>
+  <th:block th:replace="~{fragments/components :: deliverables(${submission.deliverables})}"></th:block>
+  <div class="note note--ko" th:if="${submission.rejectionReason != null}"><strong th:text="#{attempt.rejection-reason}">Motif du rejet</strong><span th:text="${submission.rejectionReason}">Motif</span></div>
+  <div class="note note--ok" th:if="${submission.validatorComment != null and !submission.validatorComment.isBlank()}"><strong th:text="#{attempt.validator-comment}">Commentaire de l’enseignant</strong><span th:text="${submission.validatorComment}">Commentaire</span></div>
+</div>
+
+<!-- Observation entry (teacher observation or recommendation). -->
+<li th:fragment="observation(item)" class="timeline__item">
+  <div class="timeline__head">
+    <th:block th:replace="~{fragments/components :: badge(${item.type}, null)}"></th:block>
+    <strong th:text="${@ui.fullName(item.authorFirstName, item.authorLastName)}">#{observation.author}</strong>
+    <span class="timeline__time" th:text="${@ui.dateTime(item.createdAt)}">#{observation.time}</span>
+  </div>
+  <p class="timeline__text" th:text="${item.content}">#{observation.content}</p>
+</li>
+
+<!-- Student: choose among several internships (only rendered when there are several). -->
+<div th:fragment="internshipSwitcher(path)" class="chips" style="margin-bottom:20px" th:if="${internships != null and internships.size() > 1}">
+  <a class="chip" th:each="i : ${internships}" th:href="@{${path}(internship=${i.id})}" th:classappend="${i.id == internship.id} ? 'is-active'" th:text="${i.title}">#{internship.switcher}</a>
+</div>
+
+</body>
+</html>

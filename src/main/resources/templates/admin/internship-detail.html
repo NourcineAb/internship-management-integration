@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout(~{::main})}">
+<head><title th:text="#{admin.internship-detail.title}">Détail du stage</title></head>
+<body>
+<main id="main" class="page">
+  <div class="page-head">
+    <div>
+      <div class="row" style="margin-bottom:8px">
+        <th:block th:replace="~{fragments/components :: badge(${internship.status}, null)}"></th:block>
+        <span class="tag" th:text="${@ui.label(internship.type)}">Type</span>
+      </div>
+      <h1 th:text="${internship.title}">Titre du stage</h1>
+      <p th:if="${student != null}"><span th:text="#{admin.internship-detail.student}">Stage de</span> <strong th:text="${@ui.fullName(student.firstName, student.lastName)}">Étudiant</strong></p>
+    </div>
+    <div class="page-head__actions"><a class="btn btn--secondary" th:href="@{/app/admin/internships}"><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg><span th:text="#{admin.internship-detail.back}">Retour aux stages</span></a></div>
+  </div>
+
+  <section class="panel" aria-labelledby="lifecycle-title">
+    <div class="panel__head"><div><h2 id="lifecycle-title" th:text="#{admin.internship-detail.lifecycle}">Actions de statut</h2><p th:text="#{admin.internship-detail.lifecycle-help}">Les actions disponibles dépendent du statut actuel.</p></div></div>
+    <div class="panel__body row" style="align-items:flex-start">
+      <form th:if="${internship.status.name() == 'SUBMITTED'}" th:action="@{/app/admin/internships/{id}/validate(id=${internship.id})}" method="post">
+        <button class="btn btn--primary" type="submit" th:text="#{admin.internship-detail.validate}">Valider</button>
+      </form>
+      <form th:if="${internship.status.name() == 'SUBMITTED'}" th:action="@{/app/admin/internships/{id}/reject(id=${internship.id})}" method="post" class="stack--sm">
+        <label class="sr-only" for="reject-reason" th:text="#{admin.internship-detail.reason}">Motif obligatoire</label>
+        <textarea class="textarea" id="reject-reason" name="reason" maxlength="2000" required th:placeholder="#{admin.internship-detail.reason}"></textarea>
+        <button class="btn btn--danger" type="submit" th:text="#{admin.internship-detail.reject}">Rejeter</button>
+      </form>
+      <form th:if="${internship.status.name() == 'VALIDATED'}" th:action="@{/app/admin/internships/{id}/start(id=${internship.id})}" method="post">
+        <button class="btn btn--primary" type="submit" th:text="#{admin.internship-detail.start}">Démarrer</button>
+      </form>
+      <form th:if="${internship.status.name() == 'IN_PROGRESS'}" th:action="@{/app/admin/internships/{id}/complete(id=${internship.id})}" method="post">
+        <button class="btn btn--primary" type="submit" th:text="#{admin.internship-detail.complete}">Terminer</button>
+      </form>
+      <form th:if="${internship.status.name() != 'COMPLETED' and internship.status.name() != 'CANCELLED'}" th:action="@{/app/admin/internships/{id}/cancel(id=${internship.id})}" method="post" class="stack--sm">
+        <label class="sr-only" for="cancel-reason" th:text="#{admin.internship-detail.reason}">Motif obligatoire</label>
+        <textarea class="textarea" id="cancel-reason" name="reason" maxlength="2000" required th:placeholder="#{admin.internship-detail.reason}"></textarea>
+        <button class="btn btn--danger" type="submit" th:text="#{admin.internship-detail.cancel}">Annuler le stage</button>
+      </form>
+      <p class="muted" th:if="${internship.status.name() == 'COMPLETED' or internship.status.name() == 'CANCELLED'}" th:text="#{admin.internship-detail.lifecycle-terminal}">Aucune autre transition n’est possible.</p>
+    </div>
+  </section>
+
+  <div class="grid-2">
+    <div class="stack">
+      <section class="panel">
+        <div class="panel__head"><h2 th:text="#{admin.internship-detail.section.infos}">Informations du stage</h2></div>
+        <div class="panel__body stack--sm" style="gap:24px">
+          <dl class="kv">
+            <div><dt th:text="#{admin.internship-detail.field.location}">Lieu</dt><dd th:text="${internship.location.name() == 'COMPANY'} ? ${internship.companyName} : #{admin.internships.university}">Entreprise</dd></div>
+            <div th:if="${internship.companyRegistrationNumber != null}"><dt th:text="#{admin.internship-detail.field.registration}">N° d'enregistrement</dt><dd th:text="${internship.companyRegistrationNumber}">123</dd></div>
+            <div><dt th:text="#{admin.internship-detail.field.period}">Période</dt><dd><span th:text="${@ui.date(internship.startDate)}">début</span> → <span th:text="${@ui.date(internship.endDate)}">fin</span></dd></div>
+            <div><dt th:text="#{admin.internship-detail.field.specialty}">Spécialité</dt><dd><span th:if="${internship.specialtyId != null}"><span th:text="${internship.specialtyCode}">CODE</span> · <span th:text="${internship.specialtyName}">Nom</span></span><span class="subtle" th:unless="${internship.specialtyId != null}" th:text="#{admin.internship-detail.not-specified}">Non renseignée</span></dd></div>
+            <div><dt th:text="#{admin.internship-detail.field.supervisor}">Enseignant encadrant</dt><dd><span th:if="${internship.teacherId != null}" th:text="${@ui.fullName(internship.teacherFirstName, internship.teacherLastName)}">Nom</span><span class="subtle" th:unless="${internship.teacherId != null}" th:text="#{admin.internship-detail.not-assigned}">Non affecté</span></dd></div>
+            <div><dt th:text="#{admin.internship-detail.field.industrial}">Encadrant industriel</dt><dd><span th:if="${internship.industrialSupervisorId != null}" th:text="${internship.industrialSupervisorName}">Nom</span><span class="subtle" th:unless="${internship.industrialSupervisorId != null}" th:text="#{admin.internship-detail.not-specified}">Non renseigné</span></dd></div>
+            <div><dt th:text="#{admin.internship-detail.field.created}">Créé le</dt><dd th:text="${@ui.date(internship.createdAt)}">date</dd></div>
+          </dl>
+          <div th:if="${internship.description != null and !internship.description.isBlank()}">
+            <h3 style="margin-bottom:6px" th:text="#{admin.internship-detail.field.description}">Description</h3>
+            <p class="muted" style="white-space:pre-line;overflow-wrap:anywhere" th:text="${internship.description}">Description</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" th:if="${student != null}">
+        <div class="panel__head"><h2 th:text="#{admin.internship-detail.student-section}">Étudiant</h2><a class="btn btn--ghost btn--sm" th:href="@{/app/admin/students/{id}/edit(id=${student.id})}" th:text="#{admin.internship-detail.edit-profile}">Modifier le profil</a></div>
+        <div class="panel__body">
+          <div class="person">
+            <span class="avatar" th:text="${@ui.initials(student.firstName, student.lastName)}">AB</span>
+            <div><div class="person__name" th:text="${@ui.fullName(student.firstName, student.lastName)}">Nom</div><div class="person__sub"><span th:text="${student.email}">email</span> · N° <span th:text="${student.studentNumber}">0000</span></div></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel" aria-labelledby="history-title">
+      <div class="panel__head"><div><h2 id="history-title" th:text="#{admin.internship-detail.history-title}">Historique du statut</h2><p th:text="#{admin.internship-detail.history-subtitle}">Du plus récent au plus ancien</p></div></div>
+      <div class="panel__body">
+        <p class="muted" th:if="${history.isEmpty()}" th:text="#{admin.internship-detail.no-history}">Aucun changement de statut enregistré.</p>
+        <ol class="timeline" th:unless="${history.isEmpty()}">
+          <li class="timeline__item" th:each="event : ${history}">
+            <div class="timeline__head">
+              <strong th:text="${@ui.label(event.eventType)}">Événement</strong>
+              <th:block th:replace="~{fragments/components :: badge(${event.toStatus}, null)}"></th:block>
+            </div>
+            <div class="timeline__time" th:text="${@ui.dateTime(event.occurredAt)}">date</div>
+            <p class="timeline__text" th:if="${event.reason != null and !event.reason.isBlank()}" th:text="${event.reason}">Motif</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

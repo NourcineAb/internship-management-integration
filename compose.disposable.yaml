@@ -1,0 +1,47 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: internship_test
+      POSTGRES_USER: internship_test
+      POSTGRES_PASSWORD: "${DB_PASSWORD:?Set a fresh, throwaway DB_PASSWORD in the shell}"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U internship_test -d internship_test"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/internship_test
+      SPRING_DATASOURCE_USERNAME: internship_test
+      SPRING_DATASOURCE_PASSWORD: "${DB_PASSWORD:?Set a fresh, throwaway DB_PASSWORD in the shell}"
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+      SPRING_FLYWAY_ENABLED: "true"
+      SPRING_FLYWAY_BASELINE_ON_MIGRATE: "false"
+      SPRING_JPA_SHOW_SQL: "false"
+      APP_PUBLIC_CSR_BASE_URL: "/csr"
+      SERVER_PORT: "8080"
+      APP_BOOTSTRAP_ADMIN_ENABLED: "${APP_BOOTSTRAP_ADMIN_ENABLED:-false}"
+      APP_BOOTSTRAP_ADMIN_EMAIL: "${APP_BOOTSTRAP_ADMIN_EMAIL:-}"
+      APP_BOOTSTRAP_ADMIN_FIRST_NAME: "${APP_BOOTSTRAP_ADMIN_FIRST_NAME:-}"
+      APP_BOOTSTRAP_ADMIN_LAST_NAME: "${APP_BOOTSTRAP_ADMIN_LAST_NAME:-}"
+      APP_BOOTSTRAP_ADMIN_PASSWORD: "${APP_BOOTSTRAP_ADMIN_PASSWORD:-}"
+      APP_BOOTSTRAP_ADMIN_EXIT_AFTER_RUN: "false"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "18081:80"
+    depends_on:
+      - backend

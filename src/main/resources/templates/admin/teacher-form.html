@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout(~{::main})}">
+<head><title th:text="#{admin.teacher-form.title}">Enseignant</title></head>
+<body>
+<main id="main" class="page page--narrow">
+  <div class="page-head">
+    <div>
+      <h1 th:text="${editing} ? #{admin.teacher-form.edit-title} : #{admin.teacher-form.create-title}">Enseignant</h1>
+      <p th:if="${!editing}" th:text="#{admin.teacher-form.create-note}">Le compte est créé avec un mot de passe temporaire, affiché une seule fois après l'enregistrement.</p>
+      <p th:if="${editing}" th:text="#{admin.teacher-form.edit-note}">L'identite et l'adresse email ne se modifient pas ici.</p>
+    </div>
+  </div>
+
+  <form class="panel" th:object="${form}" novalidate method="post"
+        th:action="${editing} ? @{/app/admin/teachers/{id}(id=${teacher.id})} : @{/app/admin/teachers}">
+    <div class="panel__body stack--sm" style="gap:24px">
+      <th:block th:replace="~{fragments/components :: formSummary}"></th:block>
+
+      <section class="form-section" th:if="${editing}">
+        <h2 class="form-section__title" th:text="#{admin.teacher-form.section.identity}">Identite</h2>
+        <dl class="kv"><div><dt th:text="#{admin.teacher-form.field.firstname}">Nom</dt><dd th:text="${@ui.fullName(teacher.firstName, teacher.lastName)}">Nom</dd></div><div><dt th:text="#{admin.teacher-form.field.email}">Adresse email</dt><dd th:text="${teacher.email}">email</dd></div></dl>
+      </section>
+
+      <section class="form-section" th:unless="${editing}">
+        <h2 class="form-section__title" th:text="#{admin.teacher-form.section.account}">Compte</h2>
+        <div class="form-grid">
+          <div class="col-6"><th:block th:replace="~{fragments/components :: input('firstName', #{admin.teacher-form.field.firstname}, 'text', true, null)}"></th:block></div>
+          <div class="col-6"><th:block th:replace="~{fragments/components :: input('lastName', #{admin.teacher-form.field.lastname}, 'text', true, null)}"></th:block></div>
+          <div class="col-12"><th:block th:replace="~{fragments/components :: input('email', #{admin.teacher-form.field.email}, 'email', true, #{admin.teacher-form.field.email-hint})}"></th:block></div>
+        </div>
+      </section>
+
+      <section class="form-section">
+        <h2 class="form-section__title" th:text="#{admin.teacher-form.section.role}">Fonction</h2>
+        <div class="form-grid">
+          <div class="col-6"><th:block th:replace="~{fragments/components :: select('title', #{admin.teacher-form.field.title}, ${titles}, false, #{admin.teacher-form.title-blank})}"></th:block></div>
+          <div class="col-6"><th:block th:replace="~{fragments/components :: input('department', #{admin.teacher-form.field.department}, 'text', false, null)}"></th:block></div>
+          <div class="col-6"><th:block th:replace="~{fragments/components :: input('office', #{admin.teacher-form.field.office}, 'text', false, null)}"></th:block></div>
+          <div class="col-6"><th:block th:replace="~{fragments/components :: input('phone', #{admin.teacher-form.field.phone}, 'tel', false, null)}"></th:block></div>
+        </div>
+      </section>
+    </div>
+    <div class="panel__foot">
+      <a class="btn btn--ghost" th:href="@{/app/admin/teachers}" th:text="#{admin.teacher-form.cancel}">Annuler</a>
+      <button type="submit" class="btn btn--primary" th:text="${editing} ? #{admin.teacher-form.edit} : #{admin.teacher-form.create}">Enregistrer</button>
+    </div>
+  </form>
+</main>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout(~{::main})}">
+<head><title th:text="#{admin.dashboard.title}">Tableau de bord</title></head>
+<body>
+<main id="main" class="page">
+  <div class="page-head">
+    <div>
+      <h1 th:text="#{admin.dashboard.title}">Tableau de bord</h1>
+      <p th:text="#{admin.dashboard.subtitle}">Vue d'ensemble des stages et de l'encadrement pedagogique.</p>
+    </div>
+    <div class="page-head__actions">
+      <a class="btn btn--secondary" th:href="@{/app/admin/assignments}"><svg class="icon" aria-hidden="true"><use href="#i-assign"/></svg><span th:text="#{admin.dashboard.action.assign}">Affecter un enseignant</span></a>
+      <a class="btn btn--primary" th:href="@{/app/admin/students/new}"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span th:text="#{admin.dashboard.action.new-student}">Nouvel etudiant</span></a>
+    </div>
+  </div>
+
+  <div class="stack">
+    <section class="panel" th:aria-label="#{a11y.dashboard.metrics}">
+      <div class="stats">
+        <div class="stat">
+          <div class="stat__label"><svg class="icon" aria-hidden="true"><use href="#i-briefcase"/></svg><span th:text="#{admin.dashboard.stat.internships}">Stages</span></div>
+          <div class="stat__value" th:text="${stats.total}">0</div>
+          <div class="stat__note" th:text="#{admin.dashboard.stat.internships-note}">dossiers enregistres</div>
+        </div>
+        <div class="stat" th:classappend="${submittedCount > 0} ? 'stat--attention'">
+          <div class="stat__label"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span th:text="#{admin.dashboard.stat.submitted}">Soumis</span></div>
+          <div class="stat__value" th:text="${submittedCount}">0</div>
+          <div class="stat__note" th:text="#{admin.dashboard.stat.submitted-note}">en attente de decision</div>
+        </div>
+        <div class="stat">
+          <div class="stat__label"><svg class="icon" aria-hidden="true"><use href="#i-flag"/></svg><span th:text="#{admin.dashboard.stat.in-progress}">En cours</span></div>
+          <div class="stat__value" th:text="${inProgressCount}">0</div>
+          <div class="stat__note" th:text="#{admin.dashboard.stat.in-progress-note}">stages actifs</div>
+        </div>
+        <div class="stat">
+          <div class="stat__label"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg><span th:text="#{admin.dashboard.stat.students}">Etudiants</span></div>
+          <div class="stat__value" th:text="${studentCount}">0</div>
+          <div class="stat__note" th:text="#{admin.dashboard.stat.students-note}">comptes etudiants</div>
+        </div>
+        <div class="stat">
+          <div class="stat__label"><svg class="icon" aria-hidden="true"><use href="#i-cap"/></svg><span th:text="#{admin.dashboard.stat.teachers}">Enseignants</span></div>
+          <div class="stat__value" th:text="${teacherCount}">0</div>
+          <div class="stat__note" th:text="#{admin.dashboard.stat.teachers-note}">encadrants</div>
+        </div>
+        <div class="stat">
+          <div class="stat__label"><svg class="icon" aria-hidden="true"><use href="#i-building"/></svg><span th:text="#{admin.dashboard.stat.companies}">Entreprises</span></div>
+          <div class="stat__value" th:text="${companyCount}">0</div>
+          <div class="stat__note" th:text="#{admin.dashboard.stat.companies-note}">partenaires</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <section class="panel panel--flush" aria-labelledby="recent-title">
+        <div class="panel__head">
+          <div><h2 id="recent-title" th:text="#{admin.dashboard.recent-title}">Derniers stages</h2><p th:text="#{admin.dashboard.recent-subtitle}">Les dossiers les plus recents</p></div>
+          <a class="btn btn--secondary btn--sm" th:href="@{/app/admin/internships}" th:text="#{admin.dashboard.view-all}">Voir tous les stages</a>
+        </div>
+        <div class="panel__body">
+          <th:block th:if="${recent.isEmpty()}"><div th:replace="~{fragments/components :: empty('i-briefcase', #{admin.dashboard.empty-title}, #{admin.dashboard.empty-desc}, null, null)}"></div></th:block>
+          <div class="table-wrap" th:unless="${recent.isEmpty()}">
+            <table class="table">
+              <thead><tr><th th:text="#{admin.dashboard.table.internship}">Stage</th><th th:text="#{admin.dashboard.table.student}">Etudiant</th><th th:text="#{admin.dashboard.table.type}">Type</th><th th:text="#{admin.dashboard.table.status}">Statut</th><th class="col-actions"><span class="sr-only" th:text="#{admin.dashboard.table.actions}">Actions</span></th></tr></thead>
+              <tbody>
+                <tr th:each="row : ${recent}">
+                  <td><div class="cell-title" th:text="${row.internship().title}">Titre</div><div class="cell-sub" th:text="${row.internship().location.name() == 'COMPANY'} ? ${row.internship().companyName} : #{admin.internships.university}">Entreprise</div></td>
+                  <td th:text="${row.studentName()}">Etudiant</td>
+                  <td th:text="${@ui.label(row.internship().type)}">Type</td>
+                  <td><th:block th:replace="~{fragments/components :: badge(${row.internship().status}, null)}"></th:block></td>
+                  <td class="col-actions"><a class="btn btn--ghost btn--sm" th:href="@{/app/admin/internships/{id}(id=${row.internship().id})}" th:text="#{admin.dashboard.details}">Details</a></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <div class="stack">
+        <section class="panel" aria-labelledby="status-title">
+          <div class="panel__head"><div><h2 id="status-title" th:text="#{admin.dashboard.status-title}">Repartition par statut</h2><p th:text="#{admin.dashboard.status-subtitle}">Sur l'ensemble des stages</p></div></div>
+          <div class="panel__body">
+            <p class="muted" th:if="${stats.total == 0}" th:text="#{admin.dashboard.no-data}">Aucune donnee a afficher.</p>
+            <th:block th:unless="${stats.total == 0}">
+              <div class="dist" role="img" th:aria-label="#{admin.dashboard.status-title}">
+                <span class="dist__seg" th:each="seg : ${statusSegments}" th:if="${seg.count() > 0}" th:classappend="'tone-' + ${seg.tone()}" th:style="'width:' + ${seg.percent()} + '%'" th:title="${seg.label() + ' : ' + seg.count()}"></span>
+              </div>
+              <ul class="legend">
+                <li th:each="seg : ${statusSegments}"><i th:classappend="'tone-' + ${seg.tone()}"></i><span th:text="${seg.label()}">Statut</span><span class="legend__count" th:text="${seg.count()}">0</span><span class="legend__pct" th:text="${seg.percent()} + ' %'">0 %</span></li>
+              </ul>
+            </th:block>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="type-title">
+          <div class="panel__head"><div><h2 id="type-title" th:text="#{admin.dashboard.type-title}">Repartition par type</h2></div></div>
+          <div class="panel__body">
+            <p class="muted" th:if="${stats.total == 0}" th:text="#{admin.dashboard.no-data}">Aucune donnee a afficher.</p>
+            <div class="bars" th:unless="${stats.total == 0}">
+              <div class="bar" th:each="seg : ${typeSegments}">
+                <div class="bar__top"><span th:text="${seg.label()}">Type</span><strong th:text="${seg.count()}">0</strong></div>
+                <div class="meter"><span th:style="'width:' + ${seg.percent()} + '%'"></span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

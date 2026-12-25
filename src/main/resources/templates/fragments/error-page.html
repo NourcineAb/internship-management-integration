@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" th:dir="${#locale.language == 'ar' ? 'rtl' : 'ltr'}" xmlns:th="http://www.thymeleaf.org" th:fragment="page(code, titleKey, textKey, homeUrl)">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="#{${titleKey}} + #{error-page.title-suffix}">Erreur</title>
+  <link rel="icon" type="image/svg+xml" th:href="@{/img/logo.svg}">
+  <link rel="stylesheet" th:href="@{/css/tokens.css}">
+  <link rel="stylesheet" th:href="@{/css/base.css}">
+  <link rel="stylesheet" th:href="@{/css/components.css}">
+  <link rel="stylesheet" th:href="@{/css/layout.css}">
+</head>
+<body>
+<main class="error-page" id="main">
+  <div class="error-card">
+    <span class="code" th:text="${code}">404</span>
+    <h1 th:text="#{${titleKey}}">Titre</h1>
+    <p class="muted" th:text="#{${textKey}}">Texte</p>
+    <a class="btn btn--primary" style="margin-top:12px" th:href="@{${homeUrl != null ? homeUrl : '/'}}" th:text="#{error-page.back}">Retour à mon espace</a>
+  </div>
+</main>
+</body>
+</html>

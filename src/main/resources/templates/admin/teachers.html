@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout(~{::main})}">
+<head><title th:text="#{admin.teachers.title}">Enseignants</title></head>
+<body>
+<main id="main" class="page">
+  <div class="page-head">
+    <div><h1 th:text="#{admin.teachers.title}">Enseignants</h1><p th:text="#{admin.teachers.subtitle}">Enseignants pouvant encadrer des étudiants en stage.</p></div>
+    <div class="page-head__actions"><a class="btn btn--primary" th:href="@{/app/admin/teachers/new}"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span th:text="#{admin.teachers.new}">Nouvel enseignant</span></a></div>
+  </div>
+  <section class="panel panel--flush">
+    <div class="panel__body">
+      <th:block th:if="${teachers.isEmpty()}"><div th:replace="~{fragments/components :: empty('i-cap', #{admin.teachers.empty-title}, #{admin.teachers.empty-desc}, '/app/admin/teachers/new', #{admin.teachers.create})}"></div></th:block>
+      <div class="table-wrap" th:unless="${teachers.isEmpty()}">
+        <table class="table">
+          <thead><tr><th th:text="#{admin.teachers.table.teacher}">Enseignant</th><th th:text="#{admin.teachers.table.title}">Titre</th><th th:text="#{admin.teachers.table.department}">Département</th><th th:text="#{admin.teachers.table.office}">Bureau</th><th th:text="#{admin.teachers.table.phone}">Téléphone</th><th th:text="#{admin.teachers.table.account}">Compte</th><th class="col-actions"><span class="sr-only" th:text="#{admin.teachers.table.actions}">Actions</span></th></tr></thead>
+          <tbody>
+            <tr th:each="t : ${teachers}">
+              <td><div class="person"><span class="avatar avatar--sm" th:text="${@ui.initials(t.firstName, t.lastName)}">AB</span><div><div class="person__name" th:text="${@ui.fullName(t.firstName, t.lastName)}">Nom</div><div class="person__sub" th:text="${t.email}">email</div></div></div></td>
+              <td th:text="${t.title != null} ? ${@ui.label(t.title)} : '—'">Titre</td>
+              <td th:text="${t.department != null} ? ${t.department} : '—'">Dép.</td>
+              <td th:text="${t.office != null} ? ${t.office} : '—'">Bureau</td>
+              <td th:text="${t.phone != null} ? ${t.phone} : '—'">Tél</td>
+              <td><th:block th:replace="~{fragments/components :: badge(${t.enabled ? #messages.msg('admin.teachers.active') : #messages.msg('admin.teachers.disabled')}, ${t.enabled ? 'success' : 'neutral'})}"></th:block></td>
+              <td class="col-actions"><a class="btn btn--secondary btn--sm" th:href="@{/app/admin/teachers/{id}/edit(id=${t.id})}" th:text="#{admin.teachers.edit}"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-pencil"/></svg></a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

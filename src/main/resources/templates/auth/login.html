@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" th:dir="${#locale.language == 'ar' ? 'rtl' : 'ltr'}" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="#{auth.login.title} + ' &#xB7; ' + #{title.internship-management}">Connexion &#xB7; Internship Management</title>
+  <link rel="icon" type="image/svg+xml" th:href="@{/img/logo.svg}">
+  <link rel="stylesheet" th:href="@{/css/tokens.css}">
+  <link rel="stylesheet" th:href="@{/css/base.css}">
+  <link rel="stylesheet" th:href="@{/css/components.css}">
+  <link rel="stylesheet" th:href="@{/css/layout.css}">
+  <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+<th:block th:replace="~{fragments/icons :: sprite}"></th:block>
+<div class="nav-progress" aria-hidden="true"></div>
+<div class="auth">
+  <section class="auth__aside" th:aria-label="#{auth.login.presentation}">
+    <a class="sidebar__brand" th:href="@{/login}">
+      <img class="brand-mark" th:src="@{/img/logo.svg}" alt="" width="34" height="34">
+      <span class="brand-name"><strong>Internship</strong><span>Management</span></span>
+    </a>
+    <h1 th:text="#{auth.login.description}">Le suivi des stages, de la déclaration à la validation.</h1>
+    <img class="auth__illustration" th:src="@{/img/login-illustration-v2.png}" alt="" loading="lazy">
+    <ul class="auth__roles">
+      <li><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span th:text="#{auth.login.role.admin}">Administration : étudiants, enseignants, entreprises et affectations</span></li>
+      <li><svg class="icon" aria-hidden="true"><use href="#i-check-circle"/></svg><span th:text="#{auth.login.role.teacher}">Enseignants : réunions, observations et validation des étapes</span></li>
+      <li><svg class="icon" aria-hidden="true"><use href="#i-flag"/></svg><span th:text="#{auth.login.role.student}">Étudiants : progression du stage et dépôt des livrables</span></li>
+    </ul>
+  </section>
+
+  <main class="auth__main" id="main">
+    <div class="auth__card">
+      <div class="auth__lang">
+        <details class="lang-selector">
+          <summary class="btn btn--ghost btn--sm" th:aria-label="#{header.lang-selector}" aria-expanded="false">
+            <svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg>
+            <span class="lang-selector__current" th:text="${#locale.language == 'ar' ? 'العربية' : (#locale.language == 'en' ? 'English' : 'Français')}">Français</span>
+            <svg class="icon icon--chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+          </summary>
+          <div class="lang-selector__panel" role="menu">
+            <a class="lang-selector__item" role="menuitem" th:href="@{/login(lang='fr')}" th:classappend="${#locale.language == 'fr' ? 'is-active' : ''}">
+              <span class="lang-selector__flag">🇫🇷</span>
+              <span th:text="#{header.lang.fr}">Français</span>
+            </a>
+            <a class="lang-selector__item" role="menuitem" th:href="@{/login(lang='en')}" th:classappend="${#locale.language == 'en' ? 'is-active' : ''}">
+              <span class="lang-selector__flag">🇬🇧</span>
+              <span th:text="#{header.lang.en}">English</span>
+            </a>
+            <a class="lang-selector__item" role="menuitem" th:href="@{/login(lang='ar')}" th:classappend="${#locale.language == 'ar' ? 'is-active' : ''}">
+              <span class="lang-selector__flag">🇸🇦</span>
+              <span th:text="#{header.lang.ar}">العربية</span>
+            </a>
+          </div>
+        </details>
+      </div>
+      <div>
+        <h2 th:text="#{auth.login.title}">Connexion</h2>
+        <p class="lead" th:text="#{auth.login.subtitle}">Utilisez l&#x2019;adresse email et le mot de passe de votre compte universitaire.</p>
+      </div>
+
+      <div class="alert alert--error" role="alert" th:if="${param.error != null}">
+        <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
+        <div class="alert__body"><strong th:text="#{auth.login.error-title}">Connexion impossible</strong><span th:text="#{auth.login.error-body}">Vérifiez vos identifiants.</span></div>
+      </div>
+      <div class="alert alert--success" role="status" th:if="${param.logout != null}">
+        <svg class="icon" aria-hidden="true"><use href="#i-check-circle"/></svg>
+        <div class="alert__body" th:text="#{auth.login.logout}">Vous avez &#xE9;t&#xE9; d&#xE9;connect&#xE9;.</div>
+      </div>
+
+      <form th:action="@{/login}" method="post" class="stack--sm" style="gap:18px" novalidate>
+        <div class="field">
+          <label for="username">
+            <span class="req" th:text="#{auth.login.username-label}">Adresse email</span>
+          </label>
+          <input class="input" id="username" name="username" type="email" autocomplete="username" autofocus required
+                 th:placeholder="#{auth.login.placeholder-username}">
+        </div>
+        <div class="field">
+          <label for="password">
+            <span class="req" th:text="#{auth.login.password-label}">Mot de passe</span>
+          </label>
+          <input class="input" id="password" name="password" type="password" autocomplete="current-password" required
+                 th:placeholder="#{auth.login.placeholder-password}">
+        </div>
+        <button type="submit" class="btn btn--primary btn--block" style="min-height:42px"
+                th:text="#{auth.login.submit}">Se connecter</button>
+      </form>
+      <p class="hint" th:text="#{auth.login.hint}">Mot de passe oubli&#xE9; ou compte inactif ? Contactez l&#x2019;administration p&#xE9;dagogique.</p>
+    </div>
+  </main>
+</div>
+</body>
+</html>

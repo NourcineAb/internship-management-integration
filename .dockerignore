@@ -1,0 +1,12 @@
+target/
+.git/
+.gitignore
+.mvn/
+mvnw
+mvnw.cmd
+frontend/
+docs/
+HELP.md
+compose*.yaml
+.env
+.env.*

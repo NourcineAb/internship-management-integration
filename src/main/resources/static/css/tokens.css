@@ -1,0 +1,94 @@
+/* Design tokens — navy / teal university SaaS. Every other stylesheet reads these. */
+:root {
+  --ui-scale: 1;
+  --navy-950: #080f21;
+  --navy-900: #0d1730;
+  --navy-800: #152244;
+  --navy-700: #203258;
+  --navy-100: #dfe6f2;
+  --navy-50: #eef2f9;
+
+  --violet-700: #5638c9;
+  --violet-600: #6d4aff;
+  --violet-500: #8669ff;
+  --violet-100: #ebe6ff;
+  --violet-50: #f6f3ff;
+
+  --teal-700: #0b7d78;
+  --teal-600: #0f9a92;
+  --teal-500: #16b3a7;
+  --teal-200: #b8ebe5;
+  --teal-100: #e0f6f2;
+  --teal-50: #f0fbfa;
+  --green-500: #22c55e;
+
+  --bg: #f5f7fb;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --surface-3: #f1f4f9;
+  --line: #e3e8f1;
+  --line-strong: #ccd5e4;
+
+  --text: #142038;
+  --text-2: #4d5c78;
+  --text-3: #71809b;
+
+  --success: #137a58;
+  --success-bg: #e6f6ef;
+  --warning: #8a5a00;
+  --warning-bg: #fdf2d9;
+  --danger: #b02f43;
+  --danger-bg: #fdecef;
+  --info: #2f5fa8;
+  --info-bg: #e9f1fd;
+
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  --shadow-1: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.03);
+  --shadow-2: 0 18px 45px rgba(13, 23, 48, 0.16);
+  --shadow-focus: 0 0 0 3px rgba(109, 74, 255, 0.18);
+  --accent: #2563eb;
+
+  --sidebar-w: 268px;
+  --header-h: 68px;
+  --page-pad: clamp(18px, 3vw, 34px);
+
+  --font: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Roboto, Arial, sans-serif;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b1220;
+  --surface: #121c30;
+  --surface-2: #0e1728;
+  --surface-3: #1b2740;
+  --line: #24334f;
+  --line-strong: #35476b;
+  --text: #e8eef9;
+  --text-2: #a9b7d2;
+  --text-3: #7a8aa5;
+  --navy-50: #1a2940;
+  --navy-100: #2a3b55;
+  --success: #3dd6a0;
+  --success-bg: rgba(61, 214, 160, 0.13);
+  --warning: #f2c14e;
+  --warning-bg: rgba(242, 193, 78, 0.13);
+  --danger: #ff8296;
+  --danger-bg: rgba(255, 130, 150, 0.13);
+  --info: #7fb3ff;
+  --info-bg: rgba(127, 179, 255, 0.13);
+  --shadow-1: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-2: 0 18px 45px rgba(0, 0, 0, 0.5);
+  --shadow-focus: 0 0 0 3px rgba(109, 74, 255, 0.3);
+}

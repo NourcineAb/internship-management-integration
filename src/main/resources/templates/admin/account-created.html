@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout(~{::main})}">
+<head><title th:text="#{admin.account-created.title}">Compte créé</title></head>
+<body>
+<main id="main" class="page page--narrow">
+  <div class="page-head">
+    <div><h1 th:text="#{admin.account-created.title}">Compte créé</h1><p><span th:text="#{admin.account-created.subtitle}">Le compte</span> <strong th:text="${accountName}">Nom</strong> <span th:text="#{admin.account-created.ready}">est prêt.</span></p></div>
+  </div>
+  <section class="panel">
+    <div class="panel__body stack--sm" style="gap:20px">
+      <dl class="kv"><div><dt th:text="#{admin.account-created.login}">Identifiant de connexion</dt><dd th:text="${accountEmail}">email</dd></div></dl>
+      <div>
+        <p class="field__label" style="margin-bottom:8px" th:text="#{admin.account-created.temp-password}">Mot de passe temporaire</p>
+        <div class="secret">
+          <code id="temporaryPassword" th:text="${temporaryPassword}">••••••••••••</code>
+          <button type="button" class="btn btn--secondary btn--sm" data-copy="#temporaryPassword" data-no-loading><svg class="icon icon--sm" aria-hidden="true"><use href="#i-copy"/></svg><span data-copy-label th:text="#{admin.account-created.copy}">Copier</span></button>
+        </div>
+      </div>
+      <div class="alert alert--warning" role="note">
+        <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
+        <div class="alert__body"><strong th:text="#{admin.account-created.warning-title}">Ce mot de passe ne sera plus affiché</strong><span th:text="#{admin.account-created.warning-body}">Transmettez-le à l'utilisateur par un canal sûr. Il devra le remplacer à sa première connexion.</span></div>
+      </div>
+    </div>
+    <div class="panel__foot">
+      <a class="btn btn--primary" th:href="@{${backUrl}}" th:text="${backLabel}">Retour</a>
+    </div>
+  </section>
+</main>
+</body>
+</html>

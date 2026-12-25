@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout(~{::main})}">
+<head><title th:text="#{admin.company-form.title}">Entreprise</title></head>
+<body>
+<main id="main" class="page page--narrow">
+  <div class="page-head">
+    <div><h1 th:text="${editing} ? #{admin.company-form.edit-title} : #{admin.company-form.create-title}">Entreprise</h1><p th:text="#{admin.company-form.subtitle}">Ces informations sont visibles dans les dossiers de stage.</p></div>
+  </div>
+
+  <form class="panel" th:object="${form}" novalidate method="post"
+        th:action="${editing} ? @{/app/admin/companies/{id}(id=${company.id})} : @{/app/admin/companies}">
+    <div class="panel__body stack--sm" style="gap:24px">
+      <th:block th:replace="~{fragments/components :: formSummary}"></th:block>
+
+      <section class="form-section">
+        <h2 class="form-section__title" th:text="#{admin.company-form.section.company}">Entreprise</h2>
+        <div class="form-grid">
+          <div class="col-12"><th:block th:replace="~{fragments/components :: input('name', #{admin.company-form.field.name}, 'text', true, null)}"></th:block></div>
+          <div class="col-6"><th:block th:replace="~{fragments/components :: input('registrationNumber', #{admin.company-form.field.registration}, 'text', true, null)}"></th:block></div>
+          <div class="col-6"><th:block th:replace="~{fragments/components :: input('country', #{admin.company-form.field.country}, 'text', true, null)}"></th:block></div>
+        </div>
+      </section>
+
+      <section class="form-section">
+        <h2 class="form-section__title" th:text="#{admin.company-form.section.address}">Adresse</h2>
+        <div class="form-grid">
+          <div class="col-12"><th:block th:replace="~{fragments/components :: input('addressLine1', ${#messages.msg('admin.company-form.field.address1')}, 'text', false, null)}"></th:block></div>
+          <div class="col-12"><th:block th:replace="~{fragments/components :: input('addressLine2', #{admin.company-form.field.address2}, 'text', false, null)}"></th:block></div>
+          <div class="col-4"><th:block th:replace="~{fragments/components :: input('postalCode', #{admin.company-form.field.postal-code}, 'text', false, null)}"></th:block></div>
+          <div class="col-8"><th:block th:replace="~{fragments/components :: input('city', #{admin.company-form.field.city}, 'text', false, null)}"></th:block></div>
+        </div>
+      </section>
+
+      <section class="form-section">
+        <h2 class="form-section__title" th:text="#{admin.company-form.section.contact}">Personne de contact</h2>
+        <div class="form-grid">
+          <div class="col-6"><th:block th:replace="~{fragments/components :: input('contactFirstName', #{admin.company-form.field.contact-firstname}, 'text', false, null)}"></th:block></div>
+          <div class="col-6"><th:block th:replace="~{fragments/components :: input('contactLastName', #{admin.company-form.field.contact-lastname}, 'text', false, null)}"></th:block></div>
+          <div class="col-6"><th:block th:replace="~{fragments/components :: input('contactEmail', #{admin.company-form.field.contact-email}, 'email', false, null)}"></th:block></div>
+          <div class="col-6"><th:block th:replace="~{fragments/components :: input('contactPhone', #{admin.company-form.field.contact-phone}, 'tel', false, null)}"></th:block></div>
+        </div>
+      </section>
+    </div>
+    <div class="panel__foot">
+      <a class="btn btn--ghost" th:href="@{/app/admin/companies}" th:text="#{admin.company-form.cancel}">Annuler</a>
+      <button type="submit" class="btn btn--primary" th:text="${editing} ? #{admin.company-form.edit} : #{admin.company-form.create}">Enregistrer</button>
+    </div>
+  </form>
+</main>
+</body>
+</html>

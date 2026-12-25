@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout(~{::main})}">
+<head><title th:text="#{unavailable.title}">Espace indisponible</title></head>
+<body>
+<main id="main" class="page page--narrow">
+  <div class="panel">
+    <div th:replace="~{fragments/components :: empty('i-shield', #{unavailable.no-web-space}, #{unavailable.description}, null, null)}"></div>
+    <div class="panel__foot" style="justify-content:center">
+      <form th:action="@{/logout}" method="post"><button type="submit" class="btn btn--secondary" data-no-loading th:text="#{unavailable.logout}">Se déconnecter</button></form>
+    </div>
+  </div>
+</main>
+</body>
+</html>

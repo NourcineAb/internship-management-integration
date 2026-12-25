@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout(~{::main})}">
+<head><title th:text="#{admin.students.title}">Étudiants</title></head>
+<body>
+<main id="main" class="page">
+  <div class="page-head">
+    <div><h1 th:text="#{admin.students.title}">Étudiants</h1><p th:text="#{admin.students.subtitle}">Comptes et profils des étudiants stagiaires.</p></div>
+    <div class="page-head__actions"><a class="btn btn--primary" th:href="@{/app/admin/students/new}"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span th:text="#{admin.students.new}">Nouvel étudiant</span></a></div>
+  </div>
+  <section class="panel panel--flush">
+    <div class="panel__body">
+      <th:block th:if="${students.isEmpty()}"><div th:replace="~{fragments/components :: empty('i-users', #{admin.students.empty-title}, #{admin.students.empty-desc}, '/app/admin/students/new', #{admin.students.create})}"></div></th:block>
+      <div class="table-wrap" th:unless="${students.isEmpty()}">
+        <table class="table">
+          <thead><tr><th th:text="#{admin.students.table.student}">Étudiant</th><th th:text="#{admin.students.table.number}">N° étudiant</th><th th:text="#{admin.students.table.program}">Programme</th><th th:text="#{admin.students.table.year}">Année</th><th th:text="#{admin.students.table.phone}">Téléphone</th><th th:text="#{admin.students.table.account}">Compte</th><th class="col-actions"><span class="sr-only" th:text="#{admin.students.table.actions}">Actions</span></th></tr></thead>
+          <tbody>
+            <tr th:each="s : ${students}">
+              <td><div class="person"><span class="avatar avatar--sm" th:text="${@ui.initials(s.firstName, s.lastName)}">AB</span><div><div class="person__name" th:text="${@ui.fullName(s.firstName, s.lastName)}">Nom</div><div class="person__sub" th:text="${s.email}">email</div></div></div></td>
+              <td class="num" th:text="${s.studentNumber}">0000</td>
+              <td th:text="${s.program != null} ? ${s.program} : '—'">Programme</td>
+              <td th:text="${s.yearOfStudy != null} ? ${s.yearOfStudy} : '—'">1</td>
+              <td th:text="${s.phone != null} ? ${s.phone} : '—'">Tél</td>
+              <td><th:block th:replace="~{fragments/components :: badge(${s.enabled ? #messages.msg('admin.students.active') : #messages.msg('admin.students.disabled')}, ${s.enabled ? 'success' : 'neutral'})}"></th:block></td>
+              <td class="col-actions">
+                <a class="btn btn--secondary btn--sm" th:href="@{/app/admin/students/{id}/edit(id=${s.id})}" th:text="#{admin.students.edit}"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-pencil"/></svg></a>
+                <form class="inline-form" method="post" th:action="@{/app/admin/students/{id}/reset-password(id=${s.id})}"
+                      th:attr="data-confirm=${#messages.msg('admin.students.reset-confirm')},data-confirm-title=${#messages.msg('admin.students.reset-title')},data-confirm-label=${#messages.msg('admin.students.reset-label')}">
+                  <button type="submit" class="btn btn--danger btn--sm"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-key"/></svg><span th:text="#{admin.students.reset-password}">Réinitialiser MDP</span></button>
+                </form>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>
